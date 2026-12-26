@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// Open http://localhost:5173/?demo=state and keep the browser console open.
+// Open http://localhost:5173/playground/state and keep the browser console open.
 
 function WithVariable() {
   let count = 0
@@ -34,7 +34,8 @@ export function VariableVsState() {
   const [renders, setRenders] = useState(1)
 
   return (
-    <main className="page">
+    <>
+      <title>Variable vs state · Task Manager</title>
       <h1>Variable vs state</h1>
       <div className="demo">
         <WithVariable />
@@ -43,6 +44,6 @@ export function VariableVsState() {
           Render the parent again
         </button>
       </div>
-    </main>
+    </>
   )
 }

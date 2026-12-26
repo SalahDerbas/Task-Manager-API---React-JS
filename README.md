@@ -4,12 +4,12 @@ A React + TypeScript frontend for my [Task Manager API](https://github.com/Salah
 
 The project is built in stages, in the same order as the API repo. Each stage maps React concepts to their Laravel equivalents.
 
-![The task list after stage 1](docs/stage-1.png)
+![The task list after stage 2](docs/stage-2.png)
 
 ## Roadmap
 
 - [x] **Stage 1:** React fundamentals: components, props, state, events, lists (tasks live in memory)
-- [ ] **Stage 2:** Pages and structure: React Router, layouts, feature folders
+- [x] **Stage 2:** Pages and structure: React Router, layouts, feature folders
 - [ ] **Stage 3:** API data: fetch, TanStack Query, loading and error states
 - [ ] **Stage 4:** Forms and errors: React Hook Form, Zod, Error Boundary
 - [ ] **Stage 5:** Auth: access and refresh tokens, protected routes, roles
@@ -21,7 +21,7 @@ The project is built in stages, in the same order as the API repo. Each stage ma
 
 ## Getting started
 
-You need Node.js 22.12 or newer. Stage 1 does not need the API.
+You need Node.js 22.22 or newer (React Router 8 requires it). Stages 1 and 2 do not need the API: tasks live in memory, so a page reload resets them.
 
 ```bash
 npm install
@@ -37,19 +37,54 @@ Open http://localhost:5173.
 | `npm run lint` | Oxlint |
 | `npm run preview` | Serve the production build locally |
 
-## Experiment: variable vs state
+## Pages
 
-Open http://localhost:5173/?demo=state with the browser console open, and click each button twice. The code is in [`src/playground/VariableVsState.tsx`](src/playground/VariableVsState.tsx).
-
-## Laravel to React (stage 1)
-
-| Laravel | React |
+| Address | Page |
 | --- | --- |
-| Blade component | Function component |
-| `@props([...])` | Function parameters (props) |
-| `@foreach` | `array.map()` with a `key` |
-| `@if` | `if` or a ternary |
-| `{{ $title }}` (escaped) | `{title}` (escaped) |
-| A Livewire public property | `useState` |
+| `/` | Redirects to `/tasks` |
+| `/tasks` | Task list, add form, filter |
+| `/tasks/:taskId` | One task |
+| `/login` | Login form (does not check anything until stage 5) |
+| `/playground/state`, `/playground/links` | Experiments |
+| anything else | Page not found |
 
-A walkthrough of the code in Arabic: [docs/stage-1.md](docs/stage-1.md).
+## Project structure
+
+```
+src/
+  main.tsx            starts the router
+  router.tsx          every page and its layout
+  layouts/            AppLayout, AuthLayout
+  pages/              pages that belong to no feature (404)
+  features/
+    auth/             LoginPage
+    tasks/            everything about tasks: types, components, pages, TasksLayout
+  playground/         experiments
+```
+
+## Experiments
+
+| Address | What it shows |
+| --- | --- |
+| `/playground/state` | Why a plain variable does not update the screen |
+| `/playground/links` | What `<a>` costs compared with `<Link>` |
+
+## Laravel to React
+
+| Laravel | React | Stage |
+| --- | --- | --- |
+| Blade component | Function component | 1 |
+| `@props([...])` | Function parameters (props) | 1 |
+| `@foreach` | `array.map()` with a `key` | 1 |
+| `@if` | `if` or a ternary | 1 |
+| `{{ $title }}` (escaped) | `{title}` (escaped) | 1 |
+| A Livewire public property | `useState` | 1 |
+| `routes/web.php` | `src/router.tsx` | 2 |
+| `@extends` + `@yield('content')` | Layout route + `<Outlet />` | 2 |
+| `@section('title', ...)` | `<title>` inside the page component | 2 |
+| `Route::get('/tasks/{task}')` | `path: ':taskId'` + `useParams()` | 2 |
+| `request()->routeIs('tasks.*')` for the active link | `<NavLink>` | 2 |
+| `return redirect('/tasks')` | `navigate('/tasks')` or `<Navigate>` | 2 |
+| `Route::fallback()` | `path: '*'` | 2 |
+
+Walkthroughs in Arabic: [stage 1](docs/stage-1.md) · [stage 2](docs/stage-2.md).

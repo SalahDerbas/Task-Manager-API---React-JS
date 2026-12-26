@@ -1,4 +1,6 @@
+import { Link } from 'react-router'
 import type { Task, TaskStatus } from '../types'
+import { StatusSelect } from './StatusSelect'
 
 type TaskItemProps = {
   task: Task
@@ -9,17 +11,15 @@ type TaskItemProps = {
 export function TaskItem({ task, onStatusChange, onDelete }: TaskItemProps) {
   return (
     <li className={`task task-${task.status}`}>
-      <span className="task-title">{task.title}</span>
+      <Link className="task-title" to={`/tasks/${task.id}`}>
+        {task.title}
+      </Link>
       <span className={`priority priority-${task.priority}`}>{task.priority}</span>
-      <select
-        aria-label={`Status of ${task.title}`}
+      <StatusSelect
+        label={`Status of ${task.title}`}
         value={task.status}
-        onChange={(event) => onStatusChange(task.id, event.target.value as TaskStatus)}
-      >
-        <option value="todo">To do</option>
-        <option value="in_progress">In progress</option>
-        <option value="done">Done</option>
-      </select>
+        onChange={(status) => onStatusChange(task.id, status)}
+      />
       <button type="button" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task.id)}>
         Delete
       </button>

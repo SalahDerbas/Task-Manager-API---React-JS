@@ -4,6 +4,8 @@
 
 بهالمرحلة بنينا قائمة مهام بالذاكرة: إضافة، وتغيير حالة، وفلترة، وحذف. ما في API لسا، فإذا عملت refresh بترجع المهام الأصلية.
 
+> المسارات هون هي مسارات الكود وقت المرحلة 1 (الـ commit رقم `72e0d82`). بالمرحلة 2 انتقلت ملفات المهام لـ `src/features/tasks`، وانقسم `App.tsx` لـ `TasksLayout.tsx` و `TasksPage.tsx`.
+
 ## ترتيب القراءة
 
 1. `src/types.ts`: شكل المهمة. القيم نفس اللي بالـ API (`todo` و `in_progress` و `done`).
@@ -46,7 +48,7 @@ setTasks((current) => current.filter((t) => t.id !== id))           // delete
 
 ## التجربة: متغير أو state
 
-افتح `http://localhost:5173/?demo=state` ومعها الـ console، واضغط كل زر مرتين.
+افتح `http://localhost:5173/playground/state` ومعها الـ console، واضغط كل زر مرتين.
 
 | الزر | الشاشة بعد ضغطتين | ليش |
 | --- | --- | --- |
