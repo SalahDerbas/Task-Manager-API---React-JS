@@ -1,17 +1,24 @@
 import { Link, useNavigate, useParams } from 'react-router'
+import { ErrorMessage } from '../../../components/ErrorMessage'
+import { ApiError } from '../../../lib/apiError'
+import { useDeleteTask, useTask, useUpdateTask } from '../api/taskQueries'
 import { StatusSelect } from '../components/StatusSelect'
-import { useTasks } from '../TasksLayout'
 
 export function TaskPage() {
   const { taskId } = useParams()
-  const { tasks, changeStatus, deleteTask } = useTasks()
+  const id = Number(taskId) // URL params are always strings
+  const task = useTask(id)
+  const updateTask = useUpdateTask(id)
+  const deleteTask = useDeleteTask(id)
   const navigate = useNavigate()
 
-  // URL params are always strings. There is no route model binding here:
-  // we look the task up and handle "not found" ourselves.
-  const task = tasks.find((item) => item.id === Number(taskId))
+  if (task.isPending) return <p className="empty">Loading task…</p>
 
-  if (!task) {
+  if (task.error) {
+    // 404: no such task (or not yours). 400: the id is not a number.
+    const isMissing = task.error instanceof ApiError && [400, 404].includes(task.error.status)
+    if (!isMissing) return <ErrorMessage error={task.error} onRetry={() => task.refetch()} />
+
     return (
       <>
         <title>Task not found · Task Manager</title>
@@ -22,31 +29,41 @@ export function TaskPage() {
     )
   }
 
-  function handleDelete(id: number) {
+  const { title, description, status, priority, dueDate, categories } = task.data
+  const isSaving = updateTask.isPending || deleteTask.isPending
+  const saveError = updateTask.error ?? deleteTask.error
+
+  function handleDelete() {
     // replace: the Back button must not return to a deleted task.
-    navigate('/tasks', { replace: true })
-    deleteTask(id)
+    deleteTask.mutate(undefined, { onSuccess: () => navigate('/tasks', { replace: true }) })
   }
 
   return (
     <>
-      <title>{`${task.title} · Task Manager`}</title>
+      <title>{`${title} · Task Manager`}</title>
       <Link to="/tasks">Back to tasks</Link>
-      <h1>{task.title}</h1>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
       <dl className="details">
         <dt>Priority</dt>
-        <dd>{task.priority}</dd>
+        <dd>{priority}</dd>
+        <dt>Due</dt>
+        <dd>{dueDate ? new Date(dueDate).toLocaleDateString() : 'No date'}</dd>
+        <dt>Categories</dt>
+        <dd>{categories.map((category) => category.name).join(', ') || 'None'}</dd>
         <dt>Status</dt>
         <dd>
           <StatusSelect
             label="Status"
-            value={task.status}
-            onChange={(status) => changeStatus(task.id, status)}
+            value={status}
+            disabled={isSaving}
+            onChange={(newStatus) => updateTask.mutate({ status: newStatus })}
           />
         </dd>
       </dl>
-      <button type="button" onClick={() => handleDelete(task.id)}>
-        Delete task
+      {saveError && <ErrorMessage error={saveError} />}
+      <button type="button" disabled={isSaving} onClick={handleDelete}>
+        {deleteTask.isPending ? 'Deleting…' : 'Delete task'}
       </button>
     </>
   )

@@ -4,13 +4,13 @@ A React + TypeScript frontend for my [Task Manager API](https://github.com/Salah
 
 The project is built in stages, in the same order as the API repo. Each stage maps React concepts to their Laravel equivalents.
 
-![The task list after stage 2](docs/stage-2.png)
+![The task list after stage 3](docs/stage-3.png)
 
 ## Roadmap
 
 - [x] **Stage 1:** React fundamentals: components, props, state, events, lists (tasks live in memory)
 - [x] **Stage 2:** Pages and structure: React Router, layouts, feature folders
-- [ ] **Stage 3:** API data: fetch, TanStack Query, loading and error states
+- [x] **Stage 3:** API data: fetch, TanStack Query, loading and error states
 - [ ] **Stage 4:** Forms and errors: React Hook Form, Zod, Error Boundary
 - [ ] **Stage 5:** Auth: access and refresh tokens, protected routes, roles
 - [ ] **Stage 6, part 1:** Pagination, filters in the URL, search, file uploads
@@ -21,7 +21,17 @@ The project is built in stages, in the same order as the API repo. Each stage ma
 
 ## Getting started
 
-You need Node.js 22.22 or newer (React Router 8 requires it). Stages 1 and 2 do not need the API: tasks live in memory, so a page reload resets them.
+You need Node.js 22.22 or newer, and the [Task Manager API](https://github.com/SalahDerbas/Task-Manager-API---Node-JS) running on http://localhost:3000 with its demo data:
+
+```bash
+# in the API project (it needs Node.js 24.12 or newer; its README has the full setup)
+docker compose up -d
+npm run db:migrate
+npm run db:seed    # WARNING: deletes the existing data, then adds the demo users and tasks
+npm run dev
+```
+
+Then, in this project:
 
 ```bash
 npm install
@@ -37,6 +47,8 @@ Open http://localhost:5173.
 | `npm run lint` | Oxlint |
 | `npm run preview` | Serve the production build locally |
 
+The API address and the demo account are in `.env.development`. Until login arrives in stage 5, the app logs in by itself with the demo account, in development only (`src/lib/devSession.ts`).
+
 ## Pages
 
 | Address | Page |
@@ -45,20 +57,25 @@ Open http://localhost:5173.
 | `/tasks` | Task list, add form, filter |
 | `/tasks/:taskId` | One task |
 | `/login` | Login form (does not check anything until stage 5) |
-| `/playground/state`, `/playground/links` | Experiments |
+| `/playground/state`, `/playground/links`, `/playground/race` | Experiments |
 | anything else | Page not found |
 
 ## Project structure
 
 ```
 src/
-  main.tsx            starts the router
+  main.tsx            starts the router and the query cache
   router.tsx          every page and its layout
+  lib/                api.ts (the only fetch), apiError.ts, queryClient.ts, devSession.ts
   layouts/            AppLayout, AuthLayout
+  components/         shared components (ErrorMessage)
   pages/              pages that belong to no feature (404)
   features/
     auth/             LoginPage
-    tasks/            everything about tasks: types, components, pages, TasksLayout
+    tasks/
+      api/            taskApi.ts (endpoints), taskQueries.ts (hooks)
+      components/     TaskForm, TaskList, TaskItem...
+      pages/          TasksPage, TaskPage
   playground/         experiments
 ```
 
@@ -68,6 +85,7 @@ src/
 | --- | --- |
 | `/playground/state` | Why a plain variable does not update the screen |
 | `/playground/links` | What `<a>` costs compared with `<Link>` |
+| `/playground/race` | How `useEffect` + fetch can show the wrong data, and `useQuery` does not |
 
 ## Laravel to React
 
@@ -86,5 +104,9 @@ src/
 | `request()->routeIs('tasks.*')` for the active link | `<NavLink>` | 2 |
 | `return redirect('/tasks')` | `navigate('/tasks')` or `<Navigate>` | 2 |
 | `Route::fallback()` | `path: '*'` | 2 |
+| `Http::baseUrl()->withToken()` | `src/lib/api.ts` | 3 |
+| `Cache::remember($key, ...)` | `useQuery({ queryKey, queryFn })` | 3 |
+| `Cache::forget($key)` | `queryClient.invalidateQueries({ queryKey })` | 3 |
+| `config('services.api.url')` | `import.meta.env.VITE_API_URL` | 3 |
 
-Walkthroughs in Arabic: [stage 1](docs/stage-1.md) · [stage 2](docs/stage-2.md).
+Walkthroughs in Arabic: [stage 1](docs/stage-1.md) · [stage 2](docs/stage-2.md) · [stage 3](docs/stage-3.md).

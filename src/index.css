@@ -125,7 +125,8 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -208,4 +209,44 @@ button:disabled {
 .priority-high {
   color: light-dark(#c2180f, #ff8a80);
   font-weight: 600;
+}
+
+.error,
+.field-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: light-dark(#c2180f, #ff8a80);
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.error p {
+  margin: 0;
+}
+
+input[aria-invalid='true'] {
+  border-color: light-dark(#c2180f, #ff8a80);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.compare section {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.compare h2 {
+  margin: 0;
+  font-size: 18px;
 }

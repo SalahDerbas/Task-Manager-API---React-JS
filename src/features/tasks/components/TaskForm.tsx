@@ -1,22 +1,24 @@
 import { type SubmitEvent, useState } from 'react'
-import type { NewTask, TaskPriority } from '../types'
+import { ErrorMessage } from '../../../components/ErrorMessage'
+import { ApiError } from '../../../lib/apiError'
+import { useCreateTask } from '../api/taskQueries'
+import type { TaskPriority } from '../types'
 
-type TaskFormProps = {
-  onAdd: (task: NewTask) => void
-}
-
-export function TaskForm({ onAdd }: TaskFormProps) {
+export function TaskForm() {
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<TaskPriority>('medium')
+  const createTask = useCreateTask()
 
   const trimmedTitle = title.trim()
+  const titleError =
+    createTask.error instanceof ApiError ? createTask.error.details.title : undefined
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // no page reload: the browser must not send a request
-    if (trimmedTitle === '') return
+    if (trimmedTitle === '' || createTask.isPending) return
 
-    onAdd({ title: trimmedTitle, priority })
-    setTitle('')
+    // Clear the field only after the API accepted the task.
+    createTask.mutate({ title: trimmedTitle, priority }, { onSuccess: () => setTitle('') })
   }
 
   return (
@@ -27,6 +29,8 @@ export function TaskForm({ onAdd }: TaskFormProps) {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="What needs to be done?"
+          aria-invalid={titleError !== undefined}
+          aria-describedby={titleError ? 'title-error' : undefined}
         />
       </label>
       <label>
@@ -40,9 +44,16 @@ export function TaskForm({ onAdd }: TaskFormProps) {
           <option value="high">High</option>
         </select>
       </label>
-      <button type="submit" disabled={trimmedTitle === ''}>
-        Add task
+      <button type="submit" disabled={trimmedTitle === '' || createTask.isPending}>
+        {createTask.isPending ? 'Adding…' : 'Add task'}
       </button>
+      {titleError ? (
+        <p id="title-error" className="field-error" role="alert">
+          {titleError}
+        </p>
+      ) : (
+        createTask.error && <ErrorMessage error={createTask.error} />
+      )}
     </form>
   )
 }

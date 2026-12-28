@@ -1,15 +1,25 @@
-// Same values as the Task Manager API, so stage 3 can swap the data source
-// without touching the components.
+// The shape of a task in the API responses.
 export type TaskStatus = 'todo' | 'in_progress' | 'done'
 export type TaskPriority = 'low' | 'medium' | 'high'
 
 export type Task = {
   id: number
   title: string
+  description: string | null
   status: TaskStatus
   priority: TaskPriority
+  dueDate: string | null // JSON has no dates: this is an ISO string
+  categories: { id: number; name: string; color: string | null }[]
 }
 
 export type NewTask = Pick<Task, 'title' | 'priority'>
+export type TaskChanges = Partial<Pick<Task, 'title' | 'status' | 'priority'>>
 
 export type Filter = TaskStatus | 'all'
+
+export type PageMeta = {
+  page: number
+  perPage: number
+  total: number
+  totalPages: number
+}
