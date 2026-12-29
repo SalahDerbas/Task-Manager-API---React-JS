@@ -1,3 +1,4 @@
+import { ErrorBoundary } from '../../../components/ErrorBoundary'
 import type { Task } from '../types'
 import { TaskItem } from './TaskItem'
 
@@ -9,7 +10,10 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
   return (
     <ul className="task-list">
       {tasks.map((task) => (
-        <TaskItem key={task.id} task={task} />
+        // One broken task shows a message in its own row. The others keep working.
+        <ErrorBoundary key={task.id} fallback={<li className="task">Could not show this task.</li>}>
+          <TaskItem task={task} />
+        </ErrorBoundary>
       ))}
     </ul>
   )

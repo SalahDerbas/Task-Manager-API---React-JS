@@ -1,59 +1,70 @@
-import { type SubmitEvent, useState } from 'react'
-import { ErrorMessage } from '../../../components/ErrorMessage'
-import { ApiError } from '../../../lib/apiError'
-import { useCreateTask } from '../api/taskQueries'
-import type { TaskPriority } from '../types'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link } from 'react-router'
+import { Field } from '../../../components/Field'
+import { showServerErrors } from '../../../lib/formErrors'
+import { type TaskFormValues, taskFormSchema } from '../taskSchema'
 
-export function TaskForm() {
-  const [title, setTitle] = useState('')
-  const [priority, setPriority] = useState<TaskPriority>('medium')
-  const createTask = useCreateTask()
+export type DirtyFields = Partial<Record<keyof TaskFormValues, boolean>>
 
-  const trimmedTitle = title.trim()
-  const titleError =
-    createTask.error instanceof ApiError ? createTask.error.details.title : undefined
+type TaskFormProps = {
+  defaultValues: TaskFormValues
+  submitLabel: string
+  cancelTo: string
+  // Rejects when the API refuses. The form then shows the reason.
+  onSave: (values: TaskFormValues, dirtyFields: DirtyFields) => Promise<unknown>
+}
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault() // no page reload: the browser must not send a request
-    if (trimmedTitle === '' || createTask.isPending) return
+// Used by both the new and the edit page (≈ a shared _form.blade.php).
+export function TaskForm({ defaultValues, submitLabel, cancelTo, onSave }: TaskFormProps) {
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting, dirtyFields },
+  } = useForm<TaskFormValues>({ resolver: zodResolver(taskFormSchema), defaultValues })
 
-    // Clear the field only after the API accepted the task.
-    createTask.mutate({ title: trimmedTitle, priority }, { onSuccess: () => setTitle('') })
+  // handleSubmit calls this only when the schema accepts the values.
+  async function save(values: TaskFormValues) {
+    try {
+      await onSave(values, dirtyFields)
+    } catch (error) {
+      showServerErrors(error, ['title', 'description', 'priority', 'dueDate'], setError)
+    }
   }
 
   return (
-    <form className="task-form" onSubmit={handleSubmit}>
-      <label className="grow">
-        New task
-        <input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="What needs to be done?"
-          aria-invalid={titleError !== undefined}
-          aria-describedby={titleError ? 'title-error' : undefined}
-        />
-      </label>
-      <label>
-        Priority
-        <select
-          value={priority}
-          onChange={(event) => setPriority(event.target.value as TaskPriority)}
-        >
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-        </select>
-      </label>
-      <button type="submit" disabled={trimmedTitle === '' || createTask.isPending}>
-        {createTask.isPending ? 'Adding…' : 'Add task'}
-      </button>
-      {titleError ? (
-        <p id="title-error" className="field-error" role="alert">
-          {titleError}
+    <form className="stack" noValidate onSubmit={handleSubmit(save)}>
+      <Field label="Title" error={errors.title?.message}>
+        {(props) => <input {...props} {...register('title')} />}
+      </Field>
+      <Field label="Description" error={errors.description?.message}>
+        {(props) => <textarea rows={4} {...props} {...register('description')} />}
+      </Field>
+      <Field label="Priority" error={errors.priority?.message}>
+        {(props) => (
+          <select {...props} {...register('priority')}>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        )}
+      </Field>
+      <Field label="Due date" error={errors.dueDate?.message}>
+        {(props) => <input type="date" {...props} {...register('dueDate')} />}
+      </Field>
+
+      {errors.root && (
+        <p className="field-error" role="alert">
+          {errors.root.message}
         </p>
-      ) : (
-        createTask.error && <ErrorMessage error={createTask.error} />
       )}
+      <div className="actions">
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving…' : submitLabel}
+        </button>
+        <Link to={cancelTo}>Cancel</Link>
+      </div>
     </form>
   )
 }

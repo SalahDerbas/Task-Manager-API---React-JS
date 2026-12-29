@@ -12,8 +12,15 @@ export type Task = {
   categories: { id: number; name: string; color: string | null }[]
 }
 
-export type NewTask = Pick<Task, 'title' | 'priority'>
-export type TaskChanges = Partial<Pick<Task, 'title' | 'status' | 'priority'>>
+export type NewTask = Pick<Task, 'title' | 'priority'> & {
+  description?: string
+  dueDate?: string
+}
+
+// null clears the field, a missing field stays as it is.
+export type TaskChanges = Partial<
+  Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate'>
+>
 
 export type Filter = TaskStatus | 'all'
 

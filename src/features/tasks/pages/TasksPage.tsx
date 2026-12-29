@@ -1,8 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ErrorMessage } from '../../../components/ErrorMessage'
 import { useTasks } from '../api/taskQueries'
 import { TaskFilter } from '../components/TaskFilter'
-import { TaskForm } from '../components/TaskForm'
 import { TaskList } from '../components/TaskList'
 import type { Filter } from '../types'
 
@@ -18,7 +18,9 @@ export function TasksPage() {
         {tasks.data && <p>{tasks.data.meta.total} tasks</p>}
       </div>
 
-      <TaskForm />
+      <Link className="button" to="/tasks/new">
+        New task
+      </Link>
       <TaskFilter value={filter} onChange={setFilter} />
 
       {tasks.isPending && <p className="empty">Loading tasks…</p>}
