@@ -1,6 +1,11 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { useMe } from '../features/auth/api/authQueries'
+import { logout, useSessionStatus } from '../lib/session'
 
 export function AppLayout() {
+  const isLoggedIn = useSessionStatus() === 'active' // ≈ @auth
+  const me = useMe()
+
   return (
     <>
       <header className="topbar">
@@ -9,7 +14,18 @@ export function AppLayout() {
         </Link>
         <nav aria-label="Main">
           <NavLink to="/tasks">Tasks</NavLink>
-          <NavLink to="/login">Log in</NavLink>
+          {/* Hiding a link is not protection. RequireRole and the API do that part. */}
+          {me.data?.role === 'admin' && <NavLink to="/users">Users</NavLink>}
+          {isLoggedIn ? (
+            <>
+              {me.data && <span className="muted">{me.data.name}</span>}
+              <button type="button" onClick={() => logout()}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login">Log in</NavLink>
+          )}
         </nav>
       </header>
       <main className="page">

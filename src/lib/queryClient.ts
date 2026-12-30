@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { ApiError } from './apiError'
+import { getSessionStatus, subscribeToSession } from './session'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -11,4 +12,9 @@ export const queryClient = new QueryClient({
       },
     },
   },
+})
+
+// The cache belongs to one user. The next one to log in must not see it.
+subscribeToSession(() => {
+  if (getSessionStatus() !== 'active') queryClient.clear()
 })

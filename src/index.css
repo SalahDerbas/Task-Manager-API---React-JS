@@ -42,7 +42,13 @@ body {
 
 .topbar nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.topbar nav span {
+  overflow-wrap: anywhere;
 }
 
 .topbar a {
