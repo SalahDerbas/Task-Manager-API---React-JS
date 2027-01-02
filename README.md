@@ -17,7 +17,7 @@ The project is built in stages, in the same order as the API repo. Each stage ma
 - [x] **Stage 3:** API data: fetch, TanStack Query, loading and error states
 - [x] **Stage 4:** Forms and errors: React Hook Form, Zod, Error Boundary
 - [x] **Stage 5:** Auth: access and refresh tokens, protected routes, roles
-- [ ] **Stage 6, part 1:** Pagination, filters in the URL, search, file uploads
+- [x] **Stage 6, part 1:** Pagination, filters in the URL, search, file uploads
 - [ ] **Stage 6, part 2:** Shared state, optimistic updates, performance
 - [ ] **Stage 7:** Quality: Vitest, Testing Library, Playwright, accessibility
 - [ ] **Stage 8:** Deployment: Docker, Nginx, GitHub Actions
@@ -64,10 +64,11 @@ The API address is in `.env.development`. Log in with one of the demo accounts f
 | Address | Page |
 | --- | --- |
 | `/` | Redirects to `/tasks` |
-| `/tasks` | Task list, filter (all task pages need a login) |
+| `/tasks?q=&status=&priority=&sort=&page=` | Task list: search, filters, pages (all task pages need a login) |
 | `/tasks/new` | New task form |
-| `/tasks/:taskId` | One task |
+| `/tasks/:taskId` | One task and its attachments |
 | `/tasks/:taskId/edit` | Edit form |
+| `/profile` | Your account and picture |
 | `/users` | All users, for admins only |
 | `/login`, `/register` | Only for guests |
 | `/playground/state`, `/playground/links`, `/playground/race`, `/playground/errors`, `/playground/refresh` | Experiments |
@@ -79,19 +80,20 @@ The API address is in `.env.development`. Log in with one of the demo accounts f
 src/
   main.tsx            starts the router and the query cache
   router.tsx          every page and its layout
-  lib/                http.ts (the only fetch), api.ts (http + token), session.ts, apiError.ts, formErrors.ts, queryClient.ts
+  lib/                http.ts (the only fetch), api.ts (http + token), session.ts, apiError.ts, formErrors.ts, files.ts, queryClient.ts
   layouts/            AppLayout, AuthLayout
-  components/         shared components (Field, ErrorMessage, ErrorBoundary)
+  components/         shared components (Field, FileInput, Pagination, ErrorMessage, ErrorBoundary)
   pages/              pages that belong to no feature (403, 404, crash page)
   features/
     auth/
       authSchema.ts   login and register rules
       api/            authApi.ts, authQueries.ts (useMe, useLogin, useRegister)
       components/     RequireAuth, RequireGuest, RequireRole
-      pages/          LoginPage, RegisterPage
+      pages/          LoginPage, RegisterPage, ProfilePage
     users/            UsersPage (admin)
     tasks/
       taskSchema.ts   validation rules, and form values <-> API values
+      taskFilters.ts  the filters in the URL
       api/            taskApi.ts (endpoints), taskQueries.ts (hooks)
       components/     TaskForm, TaskList, TaskItem...
       pages/          TasksPage, TaskPage
@@ -142,5 +144,9 @@ src/
 | `@auth` ... `@endauth` | `useSessionStatus() === 'active'` | 5 |
 | Role middleware, `errors/403.blade.php` | `RequireRole`, `ForbiddenPage` | 5 |
 | `Cache::lock('session')->block()` | `navigator.locks.request('session', ...)` | 5 |
+| `$request->query('status')` | `useSearchParams()` + Zod, in `taskFilters.ts` | 6 |
+| `->paginate(10)->withQueryString()` | `?page=2` in the query key and in the links | 6 |
+| `{{ $tasks->links() }}` | `<Pagination>` | 6 |
+| `$request->file('file')` | `FormData` | 6 |
 
-Walkthroughs in Arabic: [stage 1](docs/stage-1.md) · [stage 2](docs/stage-2.md) · [stage 3](docs/stage-3.md) · [stage 4](docs/stage-4.md) · [stage 5](docs/stage-5.md).
+Walkthroughs in Arabic: [stage 1](docs/stage-1.md) · [stage 2](docs/stage-2.md) · [stage 3](docs/stage-3.md) · [stage 4](docs/stage-4.md) · [stage 5](docs/stage-5.md) · [stage 6, part 1](docs/stage-6-1.md).

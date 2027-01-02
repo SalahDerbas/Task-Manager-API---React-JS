@@ -47,7 +47,7 @@ body {
   gap: 4px 16px;
 }
 
-.topbar nav span {
+.topbar nav a {
   overflow-wrap: anywhere;
 }
 
@@ -79,6 +79,7 @@ a {
 .field,
 .stack > label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide input may shrink on a phone */
   gap: 4px;
 }
 
@@ -181,8 +182,53 @@ select:disabled {
   outline-offset: 2px;
 }
 
-.filter {
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
   margin-top: 16px;
+}
+
+.toolbar .field:first-child {
+  flex: 1 1 200px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+
+/* The old page stays visible, faded, while the next one loads. */
+[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  padding: 7px 12px;
+}
+
+.attachments {
+  margin-top: 32px;
+}
+
+.attachments h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.avatar {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-top: 20px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .filter,

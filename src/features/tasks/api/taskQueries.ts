@@ -1,19 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Filter, TaskChanges } from '../types'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { TaskFilters } from '../taskFilters'
+import type { TaskChanges } from '../types'
 import { taskApi } from './taskApi'
 
 // The key is the name of the data in the cache (≈ the key in Cache::remember).
 // Everything that changes the result must be in the key.
 const taskKeys = {
   lists: ['tasks', 'list'] as const,
-  list: (filter: Filter) => ['tasks', 'list', filter] as const,
+  list: (filters: TaskFilters) => ['tasks', 'list', filters] as const,
   detail: (id: number) => ['tasks', 'detail', id] as const,
+  attachments: (id: number) => ['tasks', 'attachments', id] as const,
 }
 
-export function useTasks(filter: Filter) {
+export function useTasks(filters: TaskFilters) {
   return useQuery({
-    queryKey: taskKeys.list(filter),
-    queryFn: ({ signal }) => taskApi.list(filter, signal),
+    queryKey: taskKeys.list(filters),
+    queryFn: ({ signal }) => taskApi.list(filters, signal),
+    // Keep the old page on screen until the new one arrives.
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -51,5 +55,28 @@ export function useDeleteTask(id: number) {
   return useMutation({
     mutationFn: () => taskApi.remove(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: taskKeys.lists }),
+  })
+}
+
+export function useAttachments(taskId: number) {
+  return useQuery({
+    queryKey: taskKeys.attachments(taskId),
+    queryFn: ({ signal }) => taskApi.attachments(taskId, signal),
+  })
+}
+
+export function useUploadAttachment(taskId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File) => taskApi.upload(taskId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: taskKeys.attachments(taskId) }),
+  })
+}
+
+export function useDeleteAttachment(taskId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (attachmentId: number) => taskApi.removeAttachment(taskId, attachmentId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: taskKeys.attachments(taskId) }),
   })
 }

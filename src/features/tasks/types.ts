@@ -22,11 +22,15 @@ export type TaskChanges = Partial<
   Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate'>
 >
 
-export type Filter = TaskStatus | 'all'
-
 export type PageMeta = {
   page: number
   perPage: number
   total: number
   totalPages: number
+}
+
+export type Attachment = {
+  id: number
+  originalName: string
+  size: number // bytes
 }

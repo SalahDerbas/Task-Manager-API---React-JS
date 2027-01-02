@@ -1,16 +1,25 @@
 import { ApiError } from './apiError'
-import { http, type RequestOptions } from './http'
+import { http, type RequestOptions, sendRequest } from './http'
 import { getAccessToken, refreshSession } from './session'
 
-// A request as the logged-in user (≈ a configured Http::baseUrl()->withToken()).
-// Access tokens live 15 minutes. After a 401 it gets a new one and tries once more.
-export async function api<T, M = undefined>(path: string, options: RequestOptions = {}) {
+// Access tokens live 15 minutes. After a 401 this gets a new one and tries once more.
+async function withToken<T>(request: (token: string) => Promise<T>) {
   const token = getAccessToken() ?? (await refreshSession())
 
   try {
-    return await http<T, M>(path, { ...options, token })
+    return await request(token)
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error
-    return await http<T, M>(path, { ...options, token: await refreshSession(token) })
+    return await request(await refreshSession(token))
   }
+}
+
+// A request as the logged-in user (≈ a configured Http::baseUrl()->withToken()).
+export function api<T, M = undefined>(path: string, options: RequestOptions = {}) {
+  return withToken((token) => http<T, M>(path, { ...options, token }))
+}
+
+// The same, for an answer that is a file and not JSON.
+export function apiFile(path: string) {
+  return withToken(async (token) => (await sendRequest(path, { token })).blob())
 }

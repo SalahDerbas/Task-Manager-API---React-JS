@@ -18,7 +18,7 @@ export function AppLayout() {
           {me.data?.role === 'admin' && <NavLink to="/users">Users</NavLink>}
           {isLoggedIn ? (
             <>
-              {me.data && <span className="muted">{me.data.name}</span>}
+              {me.data && <NavLink to="/profile">{me.data.name}</NavLink>}
               <button type="button" onClick={() => logout()}>
                 Log out
               </button>

@@ -19,4 +19,10 @@ export const authApi = {
   async me(signal?: AbortSignal) {
     return (await api<User>('/users/me', { signal })).data
   },
+
+  async uploadAvatar(file: File) {
+    const body = new FormData()
+    body.set('avatar', file)
+    return (await api<User>('/users/me/avatar', { method: 'PUT', body })).data
+  },
 }

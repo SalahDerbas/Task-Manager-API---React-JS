@@ -3,6 +3,7 @@ import { RequireAuth } from './features/auth/components/RequireAuth'
 import { RequireGuest } from './features/auth/components/RequireGuest'
 import { RequireRole } from './features/auth/components/RequireRole'
 import { LoginPage } from './features/auth/pages/LoginPage'
+import { ProfilePage } from './features/auth/pages/ProfilePage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
 import { EditTaskPage } from './features/tasks/pages/EditTaskPage'
 import { NewTaskPage } from './features/tasks/pages/NewTaskPage'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
               { path: 'tasks/new', element: <NewTaskPage /> },
               { path: 'tasks/:taskId', element: <TaskPage /> },
               { path: 'tasks/:taskId/edit', element: <EditTaskPage /> },
+              { path: 'profile', element: <ProfilePage /> },
               {
                 element: <RequireRole role="admin" />, // ≈ ->middleware('role:admin')
                 children: [{ path: 'users', element: <UsersPage /> }],

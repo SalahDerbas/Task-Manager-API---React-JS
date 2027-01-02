@@ -1,14 +1,14 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { Pagination } from '../../../components/Pagination'
 import { useTasks } from '../api/taskQueries'
-import { TaskFilter } from '../components/TaskFilter'
 import { TaskList } from '../components/TaskList'
-import type { Filter } from '../types'
+import { TaskToolbar } from '../components/TaskToolbar'
+import { toSearch, useTaskFilters } from '../taskFilters'
 
 export function TasksPage() {
-  const [filter, setFilter] = useState<Filter>('all')
-  const tasks = useTasks(filter)
+  const [filters, setFilters] = useTaskFilters()
+  const tasks = useTasks(filters)
 
   return (
     <>
@@ -21,11 +21,20 @@ export function TasksPage() {
       <Link className="button" to="/tasks/new">
         New task
       </Link>
-      <TaskFilter value={filter} onChange={setFilter} />
+      <TaskToolbar filters={filters} onChange={setFilters} />
 
       {tasks.isPending && <p className="empty">Loading tasks…</p>}
       {tasks.error && <ErrorMessage error={tasks.error} onRetry={() => tasks.refetch()} />}
-      {tasks.data && <TaskList tasks={tasks.data.data} />}
+      {tasks.data && (
+        <div aria-busy={tasks.isPlaceholderData}>
+          <TaskList tasks={tasks.data.data} />
+          <Pagination
+            page={filters.page}
+            totalPages={tasks.data.meta.totalPages}
+            searchFor={(page) => toSearch({ ...filters, page }).toString()}
+          />
+        </div>
+      )}
     </>
   )
 }

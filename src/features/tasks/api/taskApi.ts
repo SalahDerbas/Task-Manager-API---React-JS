@@ -1,12 +1,14 @@
-import { api } from '../../../lib/api'
-import type { Filter, NewTask, PageMeta, Task, TaskChanges } from '../types'
+import { api, apiFile } from '../../../lib/api'
+import type { TaskFilters } from '../taskFilters'
+import type { Attachment, NewTask, PageMeta, Task, TaskChanges } from '../types'
 
 // One function per endpoint. No React in this file.
 export const taskApi = {
-  list(filter: Filter, signal?: AbortSignal) {
-    // 100 is the most the API returns at once. Pagination comes in stage 6.
-    const query = new URLSearchParams({ perPage: '100' })
-    if (filter !== 'all') query.set('status', filter)
+  list({ q, status, priority, sort, page }: TaskFilters, signal?: AbortSignal) {
+    const query = new URLSearchParams({ page: String(page), perPage: '10', sort })
+    if (q) query.set('q', q)
+    if (status !== 'all') query.set('status', status)
+    if (priority !== 'all') query.set('priority', priority)
     return api<Task[], PageMeta>(`/tasks?${query}`, { signal })
   },
 
@@ -24,5 +26,23 @@ export const taskApi = {
 
   async remove(id: number) {
     await api(`/tasks/${id}`, { method: 'DELETE' })
+  },
+
+  async attachments(taskId: number, signal?: AbortSignal) {
+    return (await api<Attachment[]>(`/tasks/${taskId}/attachments`, { signal })).data
+  },
+
+  async upload(taskId: number, file: File) {
+    const body = new FormData()
+    body.set('file', file) // the name the API expects (≈ $request->file('file'))
+    return (await api<Attachment>(`/tasks/${taskId}/attachments`, { method: 'POST', body })).data
+  },
+
+  download(taskId: number, attachmentId: number) {
+    return apiFile(`/tasks/${taskId}/attachments/${attachmentId}/download`)
+  },
+
+  async removeAttachment(taskId: number, attachmentId: number) {
+    await api(`/tasks/${taskId}/attachments/${attachmentId}`, { method: 'DELETE' })
   },
 }

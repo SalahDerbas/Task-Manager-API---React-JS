@@ -30,3 +30,11 @@ function useStartSession<T>(mutationFn: (input: T) => ReturnType<typeof authApi.
 
 export const useLogin = () => useStartSession(authApi.login)
 export const useRegister = () => useStartSession(authApi.register)
+
+export function useUploadAvatar() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: authApi.uploadAvatar,
+    onSuccess: (user) => queryClient.setQueryData<User>(meKey, user),
+  })
+}

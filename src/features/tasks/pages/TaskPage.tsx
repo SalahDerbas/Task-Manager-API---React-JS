@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { ErrorMessage } from '../../../components/ErrorMessage'
 import { useDeleteTask, useTask, useUpdateTask } from '../api/taskQueries'
+import { Attachments } from '../components/Attachments'
 import { StatusSelect } from '../components/StatusSelect'
 import { TaskLoadError } from '../components/TaskLoadError'
 
@@ -57,6 +58,7 @@ export function TaskPage() {
           {deleteTask.isPending ? 'Deleting…' : 'Delete task'}
         </button>
       </div>
+      <Attachments taskId={id} />
     </>
   )
 }
