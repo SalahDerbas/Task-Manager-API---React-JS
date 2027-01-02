@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useToast } from '../../../lib/toast'
 import type { TaskFilters } from '../taskFilters'
-import type { TaskChanges } from '../types'
+import type { Task, TaskChanges, TaskStatus } from '../types'
 import { taskApi } from './taskApi'
 
 // The key is the name of the data in the cache (≈ the key in Cache::remember).
@@ -50,11 +51,42 @@ export function useUpdateTask(id: number) {
   })
 }
 
+// Optimistic: the new status is on screen at once, before the API answers.
+// The cache keeps the old one, so a failure needs no rollback: when the mutation is
+// no longer pending, `status` is the value from the server again.
+export function useChangeStatus(task: Task) {
+  const queryClient = useQueryClient()
+  const showToast = useToast()
+
+  const mutation = useMutation({
+    mutationFn: (status: TaskStatus) => taskApi.update(task.id, { status }),
+    // Two quick changes to one task are sent in order, never side by side.
+    scope: { id: `task-status-${task.id}` },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(taskKeys.detail(task.id), updated)
+      return queryClient.invalidateQueries({ queryKey: taskKeys.lists })
+    },
+    // The select jumps back by itself. The user must know why.
+    onError: (error) => showToast(`Could not change "${task.title}". ${error.message}`),
+  })
+
+  return {
+    status: mutation.isPending ? mutation.variables : task.status,
+    changeStatus: (status: TaskStatus) => mutation.mutate(status),
+  }
+}
+
+// Not optimistic: a row that disappears and comes back is worse than a short wait.
 export function useDeleteTask(id: number) {
   const queryClient = useQueryClient()
+  const showToast = useToast()
   return useMutation({
     mutationFn: () => taskApi.remove(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: taskKeys.lists }),
+    onSuccess: () => {
+      showToast('Task deleted.')
+      return queryClient.invalidateQueries({ queryKey: taskKeys.lists })
+    },
+    onError: (error) => showToast(`Could not delete the task. ${error.message}`),
   })
 }
 

@@ -1,6 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import { ErrorMessage } from '../../../components/ErrorMessage'
-import { useDeleteTask, useTask, useUpdateTask } from '../api/taskQueries'
+import { useDeleteTask, useTask } from '../api/taskQueries'
 import { Attachments } from '../components/Attachments'
 import { StatusSelect } from '../components/StatusSelect'
 import { TaskLoadError } from '../components/TaskLoadError'
@@ -9,7 +8,6 @@ export function TaskPage() {
   const { taskId } = useParams()
   const id = Number(taskId) // URL params are always strings
   const task = useTask(id)
-  const updateTask = useUpdateTask(id)
   const deleteTask = useDeleteTask(id)
   const navigate = useNavigate()
 
@@ -17,9 +15,7 @@ export function TaskPage() {
 
   if (task.error) return <TaskLoadError error={task.error} onRetry={() => task.refetch()} />
 
-  const { title, description, status, priority, dueDate, categories } = task.data
-  const isSaving = updateTask.isPending || deleteTask.isPending
-  const saveError = updateTask.error ?? deleteTask.error
+  const { title, description, priority, dueDate, categories } = task.data
 
   function handleDelete() {
     // replace: the Back button must not return to a deleted task.
@@ -41,20 +37,14 @@ export function TaskPage() {
         <dd>{categories.map((category) => category.name).join(', ') || 'None'}</dd>
         <dt>Status</dt>
         <dd>
-          <StatusSelect
-            label="Status"
-            value={status}
-            disabled={isSaving}
-            onChange={(newStatus) => updateTask.mutate({ status: newStatus })}
-          />
+          <StatusSelect task={task.data} label="Status" />
         </dd>
       </dl>
-      {saveError && <ErrorMessage error={saveError} />}
       <div className="actions">
         <Link className="button" to={`/tasks/${id}/edit`}>
           Edit task
         </Link>
-        <button type="button" disabled={isSaving} onClick={handleDelete}>
+        <button type="button" disabled={deleteTask.isPending} onClick={handleDelete}>
           {deleteTask.isPending ? 'Deleting…' : 'Delete task'}
         </button>
       </div>

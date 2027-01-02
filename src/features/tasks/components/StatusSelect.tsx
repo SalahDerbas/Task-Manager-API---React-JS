@@ -1,19 +1,16 @@
-import type { TaskStatus } from '../types'
+import { useChangeStatus } from '../api/taskQueries'
+import type { Task, TaskStatus } from '../types'
 
-type StatusSelectProps = {
-  label: string
-  value: TaskStatus
-  disabled?: boolean
-  onChange: (status: TaskStatus) => void
-}
+// Used in the list and on the task page.
+export function StatusSelect({ task, label }: { task: Task; label: string }) {
+  const { status, changeStatus } = useChangeStatus(task)
 
-export function StatusSelect({ label, value, disabled, onChange }: StatusSelectProps) {
   return (
     <select
       aria-label={label}
-      value={value}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value as TaskStatus)}
+      data-status={status}
+      value={status}
+      onChange={(event) => changeStatus(event.target.value as TaskStatus)}
     >
       <option value="todo">To do</option>
       <option value="in_progress">In progress</option>
